@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Petrodrake Rentals · Supercias vs Sistema</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head><body>
+<style>
+:root{--font-anthropic-sans:Arial,Helvetica,sans-serif;--font-anthropic-serif:Georgia,serif;--color-fg:#1f2328;--color-fg-muted:#656d76;--color-panel:#fff;--color-border-line:#d8dee4;--color-bad:#c0392b;--cds-font-size-title:28px;--cds-font-size-heading:17px;--cds-font-size-body:14px;--cds-font-size-caption:12.5px;--cds-font-weight-medium:600;--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-gap-xl:32px;--cds-radius:10px;--cds-pad-lg:16px;--cds-surface-popover:#fff;--cds-border:#d8dee4;--cds-shadow-popover:0 4px 12px rgba(0,0,0,.12);--cds-text-secondary:#57606a;--cds-chart-grid:#e5e9ed;--cds-chart-axis:#8c959f;--cds-chart-status-critical:#c0392b}
+body{margin:0;padding:24px;background:#f6f8fa}.dash-skeleton{}
+
+.bd{font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1000px;margin:0 auto}
+.bd h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-xs)}
+.bd .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md)}
+.bd .lead{font-size:var(--cds-font-size-heading);line-height:1.45;margin:0 0 var(--cds-gap-md)}
+.bd .chips{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);margin:0 0 var(--cds-gap-lg);font-size:var(--cds-font-size-caption)}
+.bd .chip{border:1px solid var(--color-border-line);border-radius:999px;padding:3px 10px;color:var(--color-fg-muted);background:var(--color-panel)}
+.bd .chip b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.bd h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-xl) 0 var(--cds-gap-sm)}
+.bd .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg)}
+.bd .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.bd .card .lbl{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.bd .card .val{display:block;font-family:var(--font-anthropic-serif);font-size:28px;font-variant-numeric:tabular-nums;margin:4px 0 6px;overflow-wrap:anywhere;min-height:34px}
+.bd .card .old{display:flex;justify-content:space-between;gap:8px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.bd .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
+.bd .chartbox{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.bd .chartbox h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.bd .chart{position:relative;min-height:280px}
+.bd .legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-xs)}
+.bd .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bd .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);color:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);padding:6px 8px;border-radius:6px;white-space:nowrap;z-index:2}
+.bd .tblwrap{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow-x:auto}
+.bd table.tb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-caption)}
+.bd table.tb th{text-align:right;font-weight:var(--cds-font-weight-medium);color:var(--color-fg);padding:10px 12px;border-bottom:2px solid var(--color-border-line);white-space:nowrap;vertical-align:bottom;line-height:1.25}
+.bd table.tb th small{display:block;font-weight:400;color:var(--color-fg-muted)}
+.bd table.tb th.l,.bd table.tb td.l{text-align:left}
+.bd table.tb td{text-align:right;padding:7px 12px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.bd table.tb td.l{white-space:normal}
+.bd table.tb td.cod{color:var(--color-fg-muted);width:84px;white-space:nowrap}
+.bd table.tb tr.sec td{background:color-mix(in srgb,var(--color-fg) 7%,transparent);font-weight:var(--cds-font-weight-medium);letter-spacing:.04em;font-size:11px;padding:6px 12px;text-align:left}
+.bd table.tb tr.det td.con{padding-left:22px}
+.bd table.tb tr.sub td{font-weight:var(--cds-font-weight-medium);background:color-mix(in srgb,var(--color-fg) 4%,transparent)}
+.bd table.tb tr.tot td{font-weight:var(--cds-font-weight-medium);background:color-mix(in srgb,var(--color-fg) 9%,transparent);border-top:1px solid var(--color-fg);font-size:var(--cds-font-size-body)}
+.bd table.tb td.c26,.bd table.tb th.c26{box-shadow:inset 2px 0 0 var(--cds-chart-axis)}
+.bd .neg{color:var(--color-bad)}
+.bd .zero{color:var(--color-fg-muted)}
+.bd .note{margin:var(--cds-gap-sm) 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.5}
+.bd .err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+</style>
+<div class="bd">
+<h1 id="titulo">Supercias vs Sistema</h1>
+<p class="sub">Petrodrake Rentals · Estado de situación financiera y estado de resultados · USD</p>
+<p class="lead" id="resumen">Al 31/12/2026 el sistema registra activos por <b class="dash-skeleton" data-draw="l-act" data-source="kpis" data-where="clave=act" data-field="v26">—</b>, pasivos por <b class="dash-skeleton" data-draw="l-pas" data-source="kpis" data-where="clave=pas" data-field="v26">—</b> y patrimonio de <b class="dash-skeleton" data-draw="l-pat" data-source="kpis" data-where="clave=pat" data-field="v26">—</b>. La ganancia neta de 2026, de enero a octubre, es <b class="dash-skeleton" data-draw="l-neta" data-source="kpis" data-where="clave=neta" data-field="v26">—</b>, frente a <b class="dash-skeleton" data-draw="l-neta25" data-source="kpis" data-where="clave=neta" data-field="v25">—</b> de 2025 según Supercias.</p>
+<div class="chips"><span class="chip"><b>2024</b> · Supercias</span><span class="chip"><b>2025</b> · Supercias</span><span class="chip"><b>2026</b> · Sistema (Supercias aún no presentado)</span></div>
+
+<div class="kpis" id="indicadores">
+ <div class="card"><div class="lbl">Total activo · 2026</div><span class="val dash-skeleton" data-draw="k-act-26" data-source="kpis" data-where="clave=act" data-field="v26">—</span><div class="old"><span>2025 Supercias</span><span data-draw="k-act-25" data-source="kpis" data-where="clave=act" data-field="v25">—</span></div><div class="old"><span>2024 Supercias</span><span data-draw="k-act-24" data-source="kpis" data-where="clave=act" data-field="v24">—</span></div></div>
+ <div class="card"><div class="lbl">Total pasivo · 2026</div><span class="val dash-skeleton" data-draw="k-pas-26" data-source="kpis" data-where="clave=pas" data-field="v26">—</span><div class="old"><span>2025 Supercias</span><span data-draw="k-pas-25" data-source="kpis" data-where="clave=pas" data-field="v25">—</span></div><div class="old"><span>2024 Supercias</span><span data-draw="k-pas-24" data-source="kpis" data-where="clave=pas" data-field="v24">—</span></div></div>
+ <div class="card"><div class="lbl">Patrimonio · 2026</div><span class="val dash-skeleton" data-draw="k-pat-26" data-source="kpis" data-where="clave=pat" data-field="v26">—</span><div class="old"><span>2025 Supercias</span><span data-draw="k-pat-25" data-source="kpis" data-where="clave=pat" data-field="v25">—</span></div><div class="old"><span>2024 Supercias</span><span data-draw="k-pat-24" data-source="kpis" data-where="clave=pat" data-field="v24">—</span></div></div>
+ <div class="card"><div class="lbl">Ganancia neta · 2026 (ene–oct)</div><span class="val dash-skeleton" data-draw="k-neta-26" data-source="kpis" data-where="clave=neta" data-field="v26">—</span><div class="old"><span>2025 Supercias</span><span data-draw="k-neta-25" data-source="kpis" data-where="clave=neta" data-field="v25">—</span></div><div class="old"><span>2024 Supercias</span><span data-draw="k-neta-24" data-source="kpis" data-where="clave=neta" data-field="v24">—</span></div></div>
+</div>
+
+<div class="charts">
+ <div class="chartbox"><h3>Activo, pasivo y patrimonio</h3><div class="chart" data-draw="chartBalance" data-source="kpis">—</div></div>
+ <div class="chartbox"><h3>Ganancia (pérdida) neta del periodo</h3><div class="chart" data-draw="chartNeta" data-source="kpis">—</div></div>
+</div>
+
+<h2 id="balance">Estado de situación financiera</h2>
+<div class="tblwrap"><table class="tb" data-source="balance" data-row-key="id">
+<thead><tr><th class="l" data-field="codigo">Código</th><th class="l" data-field="concepto">Concepto</th><th data-field="v24">2024<small>Supercias</small></th><th data-field="v25">2025<small>Supercias</small></th><th class="c26" data-field="v26">2026<small>Sistema</small></th></tr></thead>
+<tbody data-draw="filasBalance"></tbody></table></div>
+
+<h2 id="resultados">Estado de resultados</h2>
+<div class="tblwrap"><table class="tb" data-source="resultados" data-row-key="id">
+<thead><tr><th class="l" data-field="codigo">Código</th><th class="l" data-field="concepto">Concepto</th><th data-field="v24">2024<small>Supercias</small></th><th data-field="v25">2025<small>Supercias</small></th><th class="c26" data-field="v26">2026<small>Sistema, ene–oct</small></th></tr></thead>
+<tbody data-draw="filasResultados"></tbody></table></div>
+<p class="note">El sistema de 2026 llega hasta octubre en el estado de resultados. Transporte y custodia se sumaron a Otros gastos administrativos, los gastos de viaje de 2026 a Gastos de viaje y los servicios ocasionales a Comisiones. La depreciación está en Costo de ventas en el sistema y en Gastos administrativos en Supercias.</p>
+</div>
+<script>
+(function(){
+const SVS=[{"id": "b01", "bloque": "balance", "tipo": "seccion", "codigo": "", "concepto": "ACTIVO", "v24": "", "v25": "", "v26": ""}, {"id": "b02", "bloque": "balance", "tipo": "detalle", "codigo": "10101", "concepto": "Efectivo y equivalentes", "v24": "56008.3", "v25": "43124.15", "v26": "27990.65"}, {"id": "b03", "bloque": "balance", "tipo": "detalle", "codigo": "10102", "concepto": "Activos financieros / cuentas por cobrar", "v24": "152279.55", "v25": "0", "v26": "45000"}, {"id": "b04", "bloque": "balance", "tipo": "detalle", "codigo": "10104", "concepto": "Anticipos a proveedores", "v24": "0", "v25": "210156.42", "v26": "210000"}, {"id": "b05", "bloque": "balance", "tipo": "detalle", "codigo": "1010501", "concepto": "Crédito tributario IVA", "v24": "0", "v25": "924.28", "v26": "2166.23"}, {"id": "b06", "bloque": "balance", "tipo": "detalle", "codigo": "1010502", "concepto": "Crédito tributario Impuesto a la Renta", "v24": "0", "v25": "7536.38", "v26": "7989.52"}, {"id": "b07", "bloque": "balance", "tipo": "sub", "codigo": "", "concepto": "Total activo corriente", "v24": "208287.85", "v25": "261741.23", "v26": "293146.4"}, {"id": "b08", "bloque": "balance", "tipo": "detalle", "codigo": "1020106", "concepto": "Maquinaria y equipo", "v24": "117420", "v25": "117420", "v26": "117420"}, {"id": "b09", "bloque": "balance", "tipo": "detalle", "codigo": "1020112", "concepto": "(-) Depreciación acumulada", "v24": "-7828", "v25": "-17613", "v26": "-29355"}, {"id": "b10", "bloque": "balance", "tipo": "sub", "codigo": "", "concepto": "Total activo no corriente", "v24": "109592", "v25": "99807", "v26": "88065"}, {"id": "b11", "bloque": "balance", "tipo": "total", "codigo": "", "concepto": "TOTAL ACTIVO", "v24": "317879.85", "v25": "361548.23", "v26": "381211.4"}, {"id": "b12", "bloque": "balance", "tipo": "seccion", "codigo": "", "concepto": "PASIVO", "v24": "", "v25": "", "v26": ""}, {"id": "b13", "bloque": "balance", "tipo": "detalle", "codigo": "20103", "concepto": "Cuentas y documentos por pagar", "v24": "195000", "v25": "0", "v26": "21.74"}, {"id": "b14", "bloque": "balance", "tipo": "detalle", "codigo": "20108", "concepto": "Cuentas por pagar a relacionadas (socios)", "v24": "338527.19", "v25": "0", "v26": "0"}, {"id": "b15", "bloque": "balance", "tipo": "detalle", "codigo": "20105", "concepto": "Provisiones", "v24": "0", "v25": "280000", "v26": "280000"}, {"id": "b16", "bloque": "balance", "tipo": "detalle", "codigo": "2010701", "concepto": "Obligaciones con la administración tributaria (retenciones)", "v24": "52513.98", "v25": "1695.33", "v26": "-757.63"}, {"id": "b17", "bloque": "balance", "tipo": "detalle", "codigo": "2010702", "concepto": "Impuesto a la renta por pagar del ejercicio", "v24": "0", "v25": "7213.23", "v26": "0"}, {"id": "b18", "bloque": "balance", "tipo": "detalle", "codigo": "20110", "concepto": "Anticipos de clientes", "v24": "0", "v25": "0", "v26": "0"}, {"id": "b19", "bloque": "balance", "tipo": "total", "codigo": "", "concepto": "TOTAL PASIVO", "v24": "586041.17", "v25": "288908.56", "v26": "279264.11"}, {"id": "b20", "bloque": "balance", "tipo": "seccion", "codigo": "", "concepto": "PATRIMONIO", "v24": "", "v25": "", "v26": ""}, {"id": "b21", "bloque": "balance", "tipo": "detalle", "codigo": "301", "concepto": "Capital", "v24": "51000", "v25": "51000", "v26": "51000"}, {"id": "b22", "bloque": "balance", "tipo": "detalle", "codigo": "306", "concepto": "Resultados acumulados (pérdidas)", "v24": "-317.63", "v25": "0", "v26": "-319161.32"}, {"id": "b23", "bloque": "balance", "tipo": "detalle", "codigo": "307", "concepto": "Resultado del ejercicio", "v24": "-318843.69", "v25": "21639.67", "v26": "370108.61"}, {"id": "b24", "bloque": "balance", "tipo": "total", "codigo": "", "concepto": "TOTAL PATRIMONIO", "v24": "-268161.32", "v25": "72639.67", "v26": "101947.29"}, {"id": "r01", "bloque": "resultados", "tipo": "seccion", "codigo": "", "concepto": "INGRESOS", "v24": "", "v25": "", "v26": ""}, {"id": "r02", "bloque": "resultados", "tipo": "detalle", "codigo": "40102", "concepto": "Prestación de servicios (ingresos de actividades ordinarias)", "v24": "1088967", "v25": "872400", "v26": "48574.8"}, {"id": "r03", "bloque": "resultados", "tipo": "sub", "codigo": "402", "concepto": "GANANCIA BRUTA", "v24": "1088967", "v25": "872400", "v26": "48574.8"}, {"id": "r04", "bloque": "resultados", "tipo": "seccion", "codigo": "", "concepto": "GASTOS", "v24": "", "v25": "", "v26": ""}, {"id": "r05", "bloque": "resultados", "tipo": "detalle", "codigo": "5020205", "concepto": "Honorarios, comisiones y dietas a personas naturales", "v24": "634138.54", "v25": "0", "v26": "0"}, {"id": "r06", "bloque": "resultados", "tipo": "detalle", "codigo": "5020208", "concepto": "Mantenimiento y reparaciones", "v24": "599120", "v25": "0", "v26": "0"}, {"id": "r07", "bloque": "resultados", "tipo": "detalle", "codigo": "5020210", "concepto": "Comisiones", "v24": "0", "v25": "45043.89", "v26": "3315.54"}, {"id": "r08", "bloque": "resultados", "tipo": "detalle", "codigo": "5020217", "concepto": "Gastos de viaje", "v24": "0", "v25": "44246.33", "v26": "905.28"}, {"id": "r09", "bloque": "resultados", "tipo": "detalle", "codigo": "5020219", "concepto": "Notarios y registradores de la propiedad o mercantiles", "v24": "617.93", "v25": "0", "v26": "0"}, {"id": "r10", "bloque": "resultados", "tipo": "detalle", "codigo": "5020220", "concepto": "Impuestos, contribuciones y otros", "v24": "119003.74", "v25": "245.23", "v26": "268.14"}, {"id": "r11", "bloque": "resultados", "tipo": "detalle", "codigo": "5020221", "concepto": "Depreciaciones (propiedades, planta y equipo)", "v24": "7828", "v25": "9785", "v26": "8806.5"}, {"id": "r12", "bloque": "resultados", "tipo": "detalle", "codigo": "5020229", "concepto": "Otros gastos administrativos", "v24": "0", "v25": "424704.58", "v26": "7991.15"}, {"id": "r13", "bloque": "resultados", "tipo": "sub", "codigo": "50202", "concepto": "Gastos administrativos", "v24": "1360708.21", "v25": "524025.03", "v26": "21286.61"}, {"id": "r14", "bloque": "resultados", "tipo": "detalle", "codigo": "50203", "concepto": "Gastos financieros", "v24": "47102.48", "v25": "310.76", "v26": "261.1"}, {"id": "r15", "bloque": "resultados", "tipo": "detalle", "codigo": "5020401", "concepto": "Pérdida amortizada", "v24": "0", "v25": "319161.32", "v26": "0"}, {"id": "r16", "bloque": "resultados", "tipo": "detalle", "codigo": "5020402", "concepto": "Otros", "v24": "0", "v25": "49.99", "v26": "0.01"}, {"id": "r17", "bloque": "resultados", "tipo": "sub", "codigo": "502", "concepto": "TOTAL GASTOS", "v24": "1407810.69", "v25": "843547.1", "v26": "21547.72"}, {"id": "r18", "bloque": "resultados", "tipo": "sub", "codigo": "600", "concepto": "GANANCIA (PÉRDIDA) ANTES DE IMPUESTOS", "v24": "-318843.69", "v25": "28852.9", "v26": "27027.08"}, {"id": "r19", "bloque": "resultados", "tipo": "detalle", "codigo": "603", "concepto": "Impuesto a la renta causado", "v24": "0", "v25": "7213.23", "v26": "0"}, {"id": "r20", "bloque": "resultados", "tipo": "total", "codigo": "707", "concepto": "GANANCIA (PÉRDIDA) NETA DEL PERIODO", "v24": "-318843.69", "v25": "21639.67", "v26": "27027.08"}];
+const _calcs={};
+const dash={colors:['#2f5d9e','#c9733a','#5a9a7a','#8a6bb0'],
+ calc(n,o){_calcs[n]={fn:o.fn}},
+ data(n){const c=_calcs[n];try{return {status:'ok',data:c.fn(SVS)}}catch(e){return {status:'error'}}},
+ draw(n,f){document.querySelectorAll('[data-draw="'+n+'"]').forEach(el=>f(el))}};
+
+const nf=new Intl.NumberFormat('es-EC',{maximumFractionDigits:0});
+const nf2=new Intl.NumberFormat('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=v=>(v<0?'−':'')+'$'+nf.format(Math.abs(v));
+const compact=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e6?s+'$'+(a/1e6).toFixed(1).replace('.',',')+' M':a>=1e3?s+'$'+Math.round(a/1e3)+' mil':s+'$'+Math.round(a)};
+const num=v=>{const x=parseFloat(v);return isNaN(x)?null:x};
+const fix=r=>({id:r.id,bloque:r.bloque,tipo:r.tipo,codigo:r.codigo,concepto:r.concepto,v24:num(r.v24),v25:num(r.v25),v26:num(r.v26)});
+dash.calc('balance',{title:'Estado de situación financiera',description:'Filas del balance: Supercias 2024 y 2025, sistema 2026.',inputs:['svs'],fn:(svs)=>svs.filter(r=>r.bloque==='balance').map(r=>{const x=parseFloat;const f=v=>{const n=x(v);return isNaN(n)?null:n};return {id:r.id,bloque:r.bloque,tipo:r.tipo,codigo:r.codigo,concepto:r.concepto,v24:f(r.v24),v25:f(r.v25),v26:f(r.v26)}})});
+dash.calc('resultados',{title:'Estado de resultados',description:'Filas del estado de resultados: Supercias 2024 y 2025, sistema 2026 (enero a octubre).',inputs:['svs'],fn:(svs)=>svs.filter(r=>r.bloque==='resultados').map(r=>{const x=parseFloat;const f=v=>{const n=x(v);return isNaN(n)?null:n};return {id:r.id,bloque:r.bloque,tipo:r.tipo,codigo:r.codigo,concepto:r.concepto,v24:f(r.v24),v25:f(r.v25),v26:f(r.v26)}})});
+dash.calc('kpis',{title:'Totales principales',description:'Total activo, pasivo, patrimonio y ganancia neta por columna.',inputs:['svs'],fn:(svs)=>{
+ const f=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+ const pick=[['act','TOTAL ACTIVO'],['pas','TOTAL PASIVO'],['pat','TOTAL PATRIMONIO'],['neta','GANANCIA (PÉRDIDA) NETA DEL PERIODO']];
+ return pick.map(([k,c])=>{const r=svs.find(x=>x.concepto===c);return {clave:k,concepto:c,v24:r?f(r.v24):0,v25:r?f(r.v25):0,v26:r?f(r.v26):0}});}});
+
+function kget(k){const t=dash.data('kpis');return t.status==='ok'?t.data.find(r=>r.clave===k):null}
+function simple(name,k,f,good){dash.draw(name,el=>{const r=kget(k);if(!r){el.textContent='—';return}el.textContent=money(r[f]);el.classList.remove('dash-skeleton');if(good){el.style.color=r[f]<0?'var(--color-bad)':''}})}
+[['act','act'],['pas','pas'],['pat','pat'],['neta','neta']].forEach(([a,k])=>{['24','25','26'].forEach(y=>simple('k-'+a+'-'+y,k,'v'+y,true))});
+simple('l-act','act','v26');simple('l-pas','pas','v26');simple('l-pat','pat','v26');simple('l-neta','neta','v26');simple('l-neta25','neta','v25');
+
+function failMsg(el){el.replaceChildren();const d=document.createElement('div');d.className='err';d.textContent='No se pudieron cargar los datos de este gráfico.';el.appendChild(d)}
+function legend(items){const l=document.createElement('div');l.className='legend';items.forEach(([c,t])=>{const s=document.createElement('span');const i=document.createElement('i');i.style.background=c;s.appendChild(i);s.appendChild(document.createTextNode(t));l.appendChild(s)});return l}
+const COLS=[['2024','v24','Supercias'],['2025','v25','Supercias'],['2026','v26','Sistema']];
+function axes(svg,x0,y,W,H,m,labels){
+ svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',d=>y(d)).attr('y2',d=>y(d)).style('stroke','var(--cds-chart-grid)');
+ svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x',m.l-6).attr('y',d=>y(d)+4).attr('text-anchor','end').style('fill','var(--cds-text-secondary)').style('font-size','11px').text(compact);
+ svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(0)).attr('y2',y(0)).style('stroke','var(--cds-chart-axis)');
+ const g=svg.append('g').selectAll('g').data(labels).join('g');
+ g.append('text').attr('x',d=>x0(d[0])+x0.bandwidth()/2).attr('y',H-m.b+16).attr('text-anchor','middle').style('fill','var(--cds-text-secondary)').style('font-size','11px').text(d=>d[0]);
+ g.append('text').attr('x',d=>x0(d[0])+x0.bandwidth()/2).attr('y',H-m.b+29).attr('text-anchor','middle').style('fill','var(--cds-text-secondary)').style('font-size','10px').text(d=>d[2]);
+}
+function showTip(tip,el,ev,W,lines){const b=el.getBoundingClientRect();tip.style('display','block').style('left',Math.min(ev.clientX-b.left+12,Math.max(0,W-190))+'px').style('top',Math.max(0,ev.clientY-b.top-52)+'px');const n=tip.node();n.replaceChildren();lines.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;if(i===0)d.style.fontWeight='600';n.appendChild(d)})}
+
+dash.draw('chartBalance',el=>{
+ const t=dash.data('kpis');
+ if(t.status==='error'){failMsg(el);return}
+ if(t.status!=='ok'){el.textContent='—';return}
+ const keys=[['act','Activo'],['pas','Pasivo'],['pat','Patrimonio']];
+ const rows=keys.map(k=>t.data.find(r=>r.clave===k[0]));
+ if(rows.some(r=>!r)){el.textContent='—';return}
+ el.replaceChildren();
+ el.appendChild(legend(keys.map((k,i)=>[dash.colors[i],k[1]])));
+ const W=Math.max(el.clientWidth,300),H=290,m={t:14,r:10,b:40,l:60};
+ const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Barras de activo, pasivo y patrimonio en 2024 y 2025 según Supercias y en 2026 según el sistema');
+ const vals=[];rows.forEach(r=>COLS.forEach(c=>vals.push(r[c[1]])));
+ const y=d3.scaleLinear().domain([Math.min(0,d3.min(vals)),d3.max(vals)]).nice().range([H-m.b,m.t]);
+ const x0=d3.scaleBand().domain(COLS.map(c=>c[0])).range([m.l,W-m.r]).paddingInner(0.2);
+ const x1=d3.scaleBand().domain(keys.map(k=>k[0])).range([0,x0.bandwidth()]).padding(0.08);
+ axes(svg,x0,y,W,H,m,COLS);
+ const tip=d3.select(el).append('div').attr('class','tip').style('display','none');
+ const bars=[];COLS.forEach(c=>keys.forEach((k,i)=>bars.push({yr:c[0],src:c[2],k:k[0],name:k[1],i,v:rows[i][c[1]]})));
+ const g=svg.append('g').selectAll('g').data(bars).join('g');
+ g.append('rect').attr('x',d=>x0(d.yr)+x1(d.k)).attr('width',x1.bandwidth()).attr('y',d=>y(Math.max(0,d.v))).attr('height',d=>Math.max(1,Math.abs(y(d.v)-y(0)))).style('fill',d=>dash.colors[d.i]);
+ if(x1.bandwidth()>=34){g.append('text').attr('x',d=>x0(d.yr)+x1(d.k)+x1.bandwidth()/2).attr('y',d=>d.v>=0?y(d.v)-4:y(d.v)+12).attr('text-anchor','middle').style('fill','var(--cds-text-secondary)').style('font-size','10px').text(d=>compact(d.v))}
+ g.append('rect').attr('x',d=>x0(d.yr)+x1(d.k)-2).attr('width',x1.bandwidth()+4).attr('y',m.t).attr('height',H-m.t-m.b).style('fill','transparent')
+  .on('mousemove',function(ev,d){showTip(tip,el,ev,W,[d.name+' · '+d.yr+' ('+d.src+')',money(d.v)])})
+  .on('mouseleave',()=>tip.style('display','none'));
+});
+
+dash.draw('chartNeta',el=>{
+ const t=dash.data('kpis');
+ if(t.status==='error'){failMsg(el);return}
+ if(t.status!=='ok'){el.textContent='—';return}
+ const r=t.data.find(x=>x.clave==='neta');
+ if(!r){el.textContent='—';return}
+ el.replaceChildren();
+ el.appendChild(legend([[dash.colors[0],'Ganancia (pérdida) neta']]));
+ const W=Math.max(el.clientWidth,300),H=290,m={t:14,r:10,b:40,l:60};
+ const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Ganancia o pérdida neta del periodo en 2024, 2025 y 2026');
+ const data=COLS.map(c=>({yr:c[0],src:c[2],v:r[c[1]]}));
+ const y=d3.scaleLinear().domain([Math.min(0,d3.min(data,d=>d.v)),Math.max(0,d3.max(data,d=>d.v))]).nice().range([H-m.b,m.t]);
+ const x0=d3.scaleBand().domain(COLS.map(c=>c[0])).range([m.l,W-m.r]).padding(0.45);
+ axes(svg,x0,y,W,H,m,COLS);
+ const tip=d3.select(el).append('div').attr('class','tip').style('display','none');
+ const g=svg.append('g').selectAll('g').data(data).join('g');
+ g.append('rect').attr('x',d=>x0(d.yr)).attr('width',x0.bandwidth()).attr('y',d=>y(Math.max(0,d.v))).attr('height',d=>Math.max(1,Math.abs(y(d.v)-y(0)))).style('fill',d=>d.v<0?'var(--cds-chart-status-critical)':dash.colors[0]);
+ g.append('text').attr('x',d=>x0(d.yr)+x0.bandwidth()/2).attr('y',d=>d.v>=0?y(d.v)-5:y(d.v)+14).attr('text-anchor','middle').style('fill','var(--cds-text-secondary)').style('font-size','11px').text(d=>compact(d.v));
+ g.append('rect').attr('x',d=>x0(d.yr)).attr('width',x0.bandwidth()).attr('y',m.t).attr('height',H-m.t-m.b).style('fill','transparent')
+  .on('mousemove',function(ev,d){showTip(tip,el,ev,W,[d.yr+' ('+d.src+')',money(d.v)])})
+  .on('mouseleave',()=>tip.style('display','none'));
+});
+
+function td(tr,txt,cls){const c=document.createElement('td');c.textContent=txt;if(cls)c.className=cls;tr.appendChild(c);return c}
+function numCell(tr,v,cls){const c=document.createElement('td');if(cls)c.className=cls;if(v===null||Math.abs(v)<0.005){c.textContent='–';c.classList.add('zero')}else{c.textContent=(v<0?'(':'')+nf2.format(Math.abs(v))+(v<0?')':'');if(v<0)c.classList.add('neg')}tr.appendChild(c)}
+function rowsFor(name){
+ return tb=>{
+  const t=dash.data(name);
+  tb.replaceChildren();
+  if(t.status!=='ok')return;
+  t.data.forEach(r=>{
+   const tr=document.createElement('tr');
+   if(r.tipo==='seccion'){tr.className='sec';const c=td(tr,r.concepto);c.colSpan=5;tb.appendChild(tr);return}
+   tr.className=r.tipo==='detalle'?'det':r.tipo;
+   td(tr,r.codigo,'l cod');
+   td(tr,r.concepto,r.tipo==='detalle'?'l con':'l');
+   numCell(tr,r.v24);numCell(tr,r.v25);numCell(tr,r.v26,'c26');
+   tb.appendChild(tr);
+  });
+ };
+}
+dash.draw('filasBalance',rowsFor('balance'));
+dash.draw('filasResultados',rowsFor('resultados'));
+})();
+</script>
+
+</body></html>
